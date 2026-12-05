@@ -1,0 +1,25 @@
+Gatilab Serif 0.200
+
+For desktop use, install both variable TrueType fonts from the desktop folder.
+Select Gatilab Serif in your application and choose Upright (Regular) or Italic.
+The weight axis runs from Light (300) through Regular (400) to Black (900).
+
+For the web, upload the web folder with its filenames intact and link fonts.css
+from the HTML head. The stylesheet uses small Latin WOFF2 files for most
+Western European text and the complete face for extra characters. For mixed
+extended Latin and combining marks, link fonts-full.css to use one file per
+style. Both stylesheets expose font-family: "Gatilab Serif" and weights 300 900.
+
+Example:
+  body { font-family: "Gatilab Serif", Georgia, serif; font-weight: 400; }
+  em { font-style: italic; }
+  .two-storey { font-feature-settings: "ss03" 1; }
+  .figures { font-variant-numeric: tabular-nums; }
+
+Version 0.200 has arc-built bowls, a rising e crossbar and a swept Q tail.
+The default lowercase g is single-storey. OpenType ss03 selects the inherited
+double-storey g. Both styles support standard kerning, ligatures, oldstyle and
+lining figures, tabular and proportional figures, fractions and slashed zero.
+
+Gatilab Serif adapts Source Serif 4 by Frank Grießhammer and Adobe. The SIL
+Open Font License 1.1 and applicable copyright notices are in OFL.txt.
