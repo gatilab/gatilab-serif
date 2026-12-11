@@ -1,5 +1,6 @@
 """Build Gatilab Serif from the two pinned, licensed variable TrueType inputs."""
 
+import os
 from bisect import bisect_right
 from copy import deepcopy
 from hashlib import sha256
@@ -44,7 +45,9 @@ from rounds import (
 
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR = ROOT / "vendor/source-serif"
-DIST = ROOT / "dist"
+# Experiments can redirect the output and pick another optical size of the source.
+DIST = Path(os.environ.get("GATILAB_SERIF_DIST", ROOT / "dist"))
+OPSZ = float(os.environ.get("GATILAB_SERIF_OPSZ", 12))
 WEIGHTS = dict(
     zip(
         range(300, 901, 100),
@@ -458,7 +461,7 @@ def face(italic):
     src = VENDOR / f"SourceSerif4Variable-{cut}.ttf"
     assert sha256(src.read_bytes()).hexdigest() == DIGEST[cut]
     f = TTFont(src, recalcTimestamp=False)
-    f = instantiateVariableFont(f, {"opsz": 12, "wght": (300, 400, 900)}, inplace=True)
+    f = instantiateVariableFont(f, {"opsz": OPSZ, "wght": (300, 400, 900)}, inplace=True)
     if "DSIG" in f:
         del f["DSIG"]
     add_g_alternate(f)

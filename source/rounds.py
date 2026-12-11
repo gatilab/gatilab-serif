@@ -1,5 +1,6 @@
 """Round families drawn from tangent-continuous arcs, with independently cut terminals."""
 
+import os
 from dataclasses import dataclass
 from math import asin, atan2, cos, degrees, hypot, radians, sin
 
@@ -21,6 +22,12 @@ def arc(pen, box, start, end, count):
             (cx + rx * cos(half) / divisor, cy + ry * sin(half) / divisor),
             (cx + rx * cos(angle), cy + ry * sin(angle)),
         )
+
+
+# Geometric mode: circular rounds with an even stroke and no pen stress.
+GEOMETRIC = os.environ.get("GATILAB_SERIF_GEOMETRIC") == "1"
+# Ink may widen this much per side to reach a circle; advances stay as they are.
+GEOMETRIC_GROWTH = 45
 
 
 @dataclass
@@ -47,6 +54,17 @@ class Round:
         hair = ((r_inner[1] - r_outer[1]) + (r_outer[3] - r_inner[3])) / 2
         ry = (top - bottom) / 2
         rx = (right - left) / 2 * (1.043 if opening else 1)
+        if GEOMETRIC:
+            # Reach a circle (a touch narrower for open letters), within the room
+            # the existing sidebearings allow.
+            # Italic sidebearings are tighter, so its rounds get less room to grow.
+            growth = GEOMETRIC_GROWTH * (0.35 if italic else 1)
+            rx = max(rx, min(ry * (0.96 if opening else 1.0), rx + growth))
+            cx = (left + right) / 2 + ((rx - (right - left) / 2) * 0.7 if opening else 0)
+            cy = (top + bottom) / 2
+            even = (side + hair) / 2
+            side, hair = even * 1.04, even * 0.94
+            return cls((cx, cy, rx, ry), (cx, cy, rx - side, ry - hair), shear)
         # Ease toward a circle without pushing the ink against the next letter.
         rx += max(-5, min(10, (ry - rx) * 0.32))
         cx = (left + right) / 2 + ((rx - (right - left) / 2) * 0.7 if opening else 0)
